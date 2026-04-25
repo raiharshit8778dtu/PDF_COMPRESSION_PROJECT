@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ZipCraft — File Compressor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+
+  <!-- ── Header ──────────────────────────────────────────── -->
+  <header class="header">
+    <div class="logo">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M8 1L14 4.5V11.5L8 15L2 11.5V4.5L8 1Z" fill="#000" fill-opacity="0.9"/>
+        <path d="M8 5L11 6.75V10.25L8 12L5 10.25V6.75L8 5Z" fill="#000" fill-opacity="0.4"/>
+      </svg>
+    </div>
+    <div class="header-text">
+      <h1>ZIPCRAFT</h1>
+      <p>FILE COMPRESSION ENGINE</p>
+    </div>
+    <div class="header-badge">v1.0</div>
+  </header>
+
+  <!-- ── Tabs ────────────────────────────────────────────── -->
+  <nav class="tabs">
+    <button class="tab-btn active" data-tab="compress">COMPRESS</button>
+    <button class="tab-btn" data-tab="decompress">DECOMPRESS</button>
+    <button class="tab-btn" data-tab="about">ALGORITHMS</button>
+  </nav>
+
+  <!-- ══════════════════════════════════════════════════════
+       TAB 1: COMPRESS
+  ══════════════════════════════════════════════════════ -->
+  <div id="tab-compress" class="tab-content active">
+
+    <!-- Upload Zone -->
+    <div class="upload-zone" id="uploadZone">
+      <input type="file" id="fileInput"
+        accept=".txt,.csv,.png,.jpg,.jpeg,.gif,.mp3,.wav,.mp4,.webm" />
+      <div class="upload-icon">
+        <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="6" y="22" width="24" height="8" rx="2" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M18 6V20M18 6L12 12M18 6L24 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <h3>Drop file or click to upload</h3>
+      <p>Supports TXT, CSV, PNG, JPG, GIF, MP3, WAV, MP4</p>
+    </div>
+
+    <!-- File Info Strip -->
+    <div class="file-info" id="fileInfo">
+      <span class="file-type-badge" id="fileTypeBadge">TXT</span>
+      <span class="file-name" id="fileName">—</span>
+      <span class="file-size" id="fileSizeLabel">—</span>
+    </div>
+
+    <!-- Options -->
+    <div class="options-row" id="optionsRow" style="display:none;">
+      <div class="option-group">
+        <label>ALGORITHM</label>
+        <select id="algoSelect">
+          <option value="gzip6">GZIP (Level 6)</option>
+          <option value="gzip9">GZIP (Level 9 — Max)</option>
+          <option value="gzip1">GZIP (Level 1 — Fast)</option>
+        </select>
+      </div>
+      <div class="option-group" id="qualityGroup" style="display:none;">
+        <label>JPEG QUALITY — <span id="qualityVal">75</span>%</label>
+        <input type="range" id="qualitySlider" min="10" max="95" value="75" step="5" />
+      </div>
+    </div>
+
+    <!-- Compress Button -->
+    <button class="btn btn-primary" id="compressBtn" disabled>
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+        <path d="M7 1V9M7 9L4 6M7 9L10 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M2 11H12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+      </svg>
+      COMPRESS FILE
+    </button>
+
+    <!-- Progress -->
+    <div class="progress-wrap" id="progressWrap">
+      <div class="progress-label">
+        <span id="progressStatus">Processing…</span>
+        <span id="progressPct"></span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill indeterminate" id="progressFill"></div>
+      </div>
+    </div>
+
+    <!-- Error -->
+    <div class="error-msg" id="errorMsg">
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+        <circle cx="7" cy="7" r="6" stroke="currentColor" stroke-width="1.5"/>
+        <path d="M7 4V7.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        <circle cx="7" cy="10" r="0.75" fill="currentColor"/>
+      </svg>
+      <span id="errorText">An error occurred.</span>
+    </div>
+
+    <!-- Results Panel -->
+    <div class="results-panel" id="resultsPanel">
+      <div class="results-header">
+        <span>COMPRESSION RESULTS</span>
+        <div class="status-dot"></div>
+      </div>
+
+      <!-- Metrics Grid -->
+      <div class="metrics-grid">
+        <div class="metric-cell">
+          <div class="label">ORIGINAL SIZE</div>
+          <div class="value" id="metOriginal">—</div>
+        </div>
+        <div class="metric-cell">
+          <div class="label">COMPRESSED SIZE</div>
+          <div class="value accent" id="metCompressed">—</div>
+        </div>
+        <div class="metric-cell">
+          <div class="label">COMPRESSION RATIO</div>
+          <div class="value success" id="metRatio">—</div>
+          <div class="sub">original / compressed</div>
+        </div>
+        <div class="metric-cell">
+          <div class="label">SPACE SAVED</div>
+          <div class="value success" id="metSavings">—</div>
+          <div class="sub" id="metSavingsBytes">—</div>
+        </div>
+      </div>
+
+      <!-- Quality row (lossy only) -->
+      <div class="quality-row" id="qualityRow" style="display:none;">
+        <div class="quality-cell">
+          <div class="label">PSNR</div>
+          <div class="val" id="metPSNR">—</div>
+        </div>
+        <div class="quality-cell">
+          <div class="label">SSIM</div>
+          <div class="val" id="metSSIM">—</div>
+        </div>
+        <div class="quality-cell">
+          <div class="label">QUALITY LEVEL</div>
+          <div class="val" id="metQualLevel">—</div>
+        </div>
+      </div>
+
+      <!-- Hash Verification (lossless) -->
+      <div class="hash-row" id="hashRow" style="display:none;">
+        <svg class="hash-icon" viewBox="0 0 16 16" fill="none">
+          <path d="M8 2L13 5V11L8 14L3 11V5L8 2Z" stroke="#64748b" stroke-width="1"/>
+          <path d="M6 8L7.5 9.5L10 7" stroke="#22c55e" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <div class="hash-text">
+          <div class="label">SHA-256 HASH</div>
+          <div class="val" id="hashDisplay">—</div>
+        </div>
+        <span class="hash-badge match" id="hashBadge" style="display:none;">VERIFIED</span>
+      </div>
+    </div>
+
+    <!-- Download buttons -->
+    <div class="download-row" id="downloadRow" style="display:none;">
+      <button class="btn btn-success" id="downloadCompressed">
+        <svg width="13" height="13" viewBox="0 0 13 13" fill="none">
+          <path d="M6.5 1.5V8.5M6.5 8.5L4 6M6.5 8.5L9 6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+          <path d="M1.5 10.5H11.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+        </svg>
+        DOWNLOAD COMPRESSED
+      </button>
+    </div>
+
+  </div><!-- /tab-compress -->
+
+
+  <!-- ══════════════════════════════════════════════════════
+       TAB 2: DECOMPRESS
+  ══════════════════════════════════════════════════════ -->
+  <div id="tab-decompress" class="tab-content">
+
+    <div class="upload-zone" id="decompUploadZone">
+      <input type="file" id="decompFileInput" accept=".gz,.zipcraft" />
+      <div class="upload-icon">
+        <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="6" y="6" width="24" height="8" rx="2" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M18 30V16M18 30L12 24M18 30L24 24" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <h3>Upload compressed file (.gz)</h3>
+      <p>Select a file previously compressed with ZipCraft</p>
+    </div>
+
+    <div class="file-info" id="decompFileInfo">
+      <span class="file-type-badge" id="decompTypeBadge">GZ</span>
+      <span class="file-name" id="decompFileName">—</span>
+      <span class="file-size" id="decompFileSizeLabel">—</span>
+    </div>
+
+    <button class="btn btn-primary" id="decompressBtn" disabled>
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+        <path d="M7 13V5M7 13L4 10M7 13L10 10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M2 3H12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+      </svg>
+      DECOMPRESS FILE
+    </button>
+
+    <div class="progress-wrap" id="decompProgressWrap">
+      <div class="progress-label">
+        <span>Decompressing…</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill indeterminate"></div>
+      </div>
+    </div>
+
+    <div class="error-msg" id="decompErrorMsg">
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+        <circle cx="7" cy="7" r="6" stroke="currentColor" stroke-width="1.5"/>
+        <path d="M7 4V7.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        <circle cx="7" cy="10" r="0.75" fill="currentColor"/>
+      </svg>
+      <span id="decompErrorText">An error occurred.</span>
+    </div>
+
+    <div class="decompress-result" id="decompResult">
+      <div class="verify-box">
+        <div class="title">REBUILD VERIFICATION</div>
+        <div class="verify-row">
+          <span class="key">DECOMPRESSED SIZE</span>
+          <span class="vhash" id="decompSize">—</span>
+        </div>
+        <div class="verify-row">
+          <span class="key">SHA-256</span>
+          <span class="vhash" id="decompHash">—</span>
+        </div>
+        <div class="verify-row" id="decompMatchRow" style="display:none;">
+          <span class="key">INTEGRITY</span>
+          <span class="hash-badge match" id="decompMatchBadge">VERIFIED</span>
+        </div>
+      </div>
+      <button class="btn btn-success" id="downloadDecompressed">
+        <svg width="13" height="13" viewBox="0 0 13 13" fill="none">
+          <path d="M6.5 1.5V8.5M6.5 8.5L4 6M6.5 8.5L9 6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+          <path d="M1.5 10.5H11.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+        </svg>
+        DOWNLOAD DECOMPRESSED
+      </button>
+    </div>
+
+  </div><!-- /tab-decompress -->
+
+
+  <!-- ══════════════════════════════════════════════════════
+       TAB 3: ALGORITHMS
+  ══════════════════════════════════════════════════════ -->
+  <div id="tab-about" class="tab-content">
+    <div class="about-section">
+
+      <h2>COMPRESSION ALGORITHMS</h2>
+
+      <div class="algo-card">
+        <span class="algo-type">LOSSLESS</span>
+        <div class="algo-info">
+          <div class="name">GZIP / DEFLATE — Text &amp; General</div>
+          <div class="desc">LZ77 sliding-window dictionary compression combined with Huffman coding. Replaces repeated byte sequences with back-references. Used via <strong>pako.js</strong>. Typical ratio: 3:1–5:1 on text.</div>
+        </div>
+      </div>
+
+      <div class="algo-card">
+        <span class="algo-type">LOSSLESS</span>
+        <div class="algo-info">
+          <div class="name">PNG Re-encode + GZIP — Images</div>
+          <div class="desc">Canvas API re-encodes the image to an optimised PNG (using DEFLATE internally), then GZIP compresses the result. Fully reconstructable without any pixel loss.</div>
+        </div>
+      </div>
+
+      <div class="algo-card">
+        <span class="algo-type">LOSSY</span>
+        <div class="algo-info">
+          <div class="name">JPEG DCT — Images (JPG)</div>
+          <div class="desc">Discrete Cosine Transform decomposes 8×8 pixel blocks into frequency components. High-frequency (fine detail) components are quantised more aggressively. Adjustable quality factor via slider (10–95%).</div>
+        </div>
+      </div>
+
+      <div class="algo-card">
+        <span class="algo-type">LOSSLESS</span>
+        <div class="algo-info">
+          <div class="name">GZIP — Audio (WAV/MP3)</div>
+          <div class="desc">WAV files contain uncompressed PCM samples — highly redundant and very GZIP-friendly (up to 50% reduction). MP3 files are already entropy-coded; GZIP adds modest further compression.</div>
+        </div>
+      </div>
+
+      <div class="algo-card">
+        <span class="algo-type">LOSSLESS</span>
+        <div class="algo-info">
+          <div class="name">GZIP — Video (MP4)</div>
+          <div class="desc">MP4 containers have compressible metadata boxes (moov, trak, udta). GZIP targets these regions. Already-encoded H.264/H.265 streams offer minimal gains — reduction varies 2–15%.</div>
+        </div>
+      </div>
+
+      <h2 style="margin-top:12px;">QUALITY METRICS</h2>
+
+      <div class="algo-card">
+        <span class="algo-type">METRIC</span>
+        <div class="algo-info">
+          <div class="name">PSNR — Peak Signal-to-Noise Ratio</div>
+          <div class="desc">10 × log₁₀(255² / MSE). &gt;40 dB excellent · 30–40 dB good · &lt;25 dB degraded. Computed per-pixel on RGBA channels after rebuild.</div>
+        </div>
+      </div>
+
+      <div class="algo-card">
+        <span class="algo-type">METRIC</span>
+        <div class="algo-info">
+          <div class="name">SSIM — Structural Similarity Index</div>
+          <div class="desc">Perceptual metric measuring luminance, contrast, and structure similarity. Range: 0 (worst) → 1.0 (identical). More correlated with human perception than PSNR.</div>
+        </div>
+      </div>
+
+    </div>
+  </div><!-- /tab-about -->
+
+  <!-- Libraries -->
+  <script src="lib/pako.min.js"></script>
+  <script src="lib/compression.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

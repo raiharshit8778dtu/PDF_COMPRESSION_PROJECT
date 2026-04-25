@@ -1,0 +1,11 @@
+Name,Age,Department,Salary,City,Country,Email,Phone,Start_Date,Performance
+Alice Johnson,29,Engineering,85000,San Francisco,USA,alice@example.com,555-0101,2021-03-15,Excellent
+Bob Smith,34,Marketing,67000,New York,USA,bob@example.com,555-0102,2019-07-22,Good
+Carol White,27,Engineering,92000,Austin,USA,carol@example.com,555-0103,2022-01-10,Excellent
+David Brown,41,Management,110000,Chicago,USA,david@example.com,555-0104,2016-05-01,Good
+Eva Martinez,31,Design,71000,Los Angeles,USA,eva@example.com,555-0105,2020-09-18,Excellent
+Frank Lee,25,Engineering,78000,Seattle,USA,frank@example.com,555-0106,2023-02-28,Good
+Grace Kim,38,Finance,95000,Boston,USA,grace@example.com,555-0107,2017-11-14,Excellent
+Henry Davis,44,Management,125000,Denver,USA,henry@example.com,555-0108,2014-08-30,Outstanding
+Isabel Chen,29,Engineering,88000,San Jose,USA,isabel@example.com,555-0109,2021-06-07,Excellent
+James Wilson,33,Sales,62000,Phoenix,USA,james@example.com,555-0110,2019-12-01,Good

@@ -1,0 +1,27 @@
+{
+  "manifest_version": 3,
+  "name": "ZipCraft — File Compressor",
+  "version": "1.0.0",
+  "description": "Compress and decompress text, image, audio, and video files with real-time metrics, hash verification, and quality analysis.",
+  "permissions": ["storage"],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "ZipCraft File Compressor",
+    "default_icon": {
+      "16": "assets/icon16.png",
+      "48": "assets/icon48.png",
+      "128": "assets/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "assets/icon16.png",
+    "48": "assets/icon48.png",
+    "128": "assets/icon128.png"
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'"
+  },
+  "background": {
+    "service_worker": "background.js"
+  }
+}

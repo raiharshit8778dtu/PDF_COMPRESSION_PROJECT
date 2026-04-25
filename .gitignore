@@ -1,0 +1,20 @@
+# Chrome Extension private key — NEVER commit this
+*.pem
+
+# Node modules
+node_modules/
+
+# OS-specific
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Build artifacts
+*.crx
+dist/
+
+# Editor
+.vscode/
+.idea/
+*.swp
+*.swo

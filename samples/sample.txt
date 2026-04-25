@@ -1,0 +1,38 @@
+The Art of Data Compression
+===========================
+
+Data compression is one of the most elegant applications of information theory.
+At its heart, compression works by finding patterns and redundancy in data, then
+replacing those patterns with shorter representations.
+
+The English language itself is highly redundant. If you were to remove every
+other letter from this sentence, you could still understand most of it. This
+redundancy is exactly what compression algorithms exploit.
+
+Claude Shannon's landmark 1948 paper "A Mathematical Theory of Communication"
+established the theoretical limits of compression. Shannon proved that no
+lossless algorithm can compress all possible inputs — for every file that gets
+smaller, there must exist a file that gets larger or stays the same size.
+
+Common algorithms and their approaches:
+
+1. Run-Length Encoding (RLE):
+   AAAAAABBBCC → 6A 3B 2C
+   Simple but effective for highly repetitive data like BMP images.
+
+2. Huffman Coding:
+   Assigns shorter bit sequences to more frequent characters.
+   The letter 'e' gets a short code; 'z' gets a longer one.
+   This alone can reduce English text by 20-30%.
+
+3. LZ77 / DEFLATE (used in ZIP and GZIP):
+   Maintains a sliding window of recently seen data.
+   When a pattern is seen again, it stores only a reference to
+   the previous occurrence instead of repeating the data.
+
+4. Arithmetic Coding:
+   Encodes an entire message as a single high-precision number.
+   Theoretically optimal — approaches the Shannon entropy limit.
+
+The balance between compression speed, ratio, and memory usage is the
+fundamental engineering challenge in building compression systems.
